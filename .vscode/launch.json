@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Explore data (500k rows)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/explore_data.py",
+            "args": ["--nrows", "500000"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Build features (500k rows)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/build_features.py",
+            "args": ["--nrows", "500000"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Build features (full file)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/build_features.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
