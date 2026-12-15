@@ -5,3 +5,4 @@ data/processed/*
 models/*
 !**/.gitkeep
 .DS_Store
+catboost_info/

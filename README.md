@@ -11,7 +11,6 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-On macOS, XGBoost also needs OpenMP: `brew install libomp`.
 
 ## Data
 
