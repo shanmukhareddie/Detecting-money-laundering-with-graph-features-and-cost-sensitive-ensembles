@@ -40,6 +40,7 @@ python imbalance_experiments.py   # class weights, undersampling, SMOTE variants
 python tune_and_ensemble.py       # grid search vs Optuna, soft voting, stacking
 python anomaly_detection.py       # Isolation Forest, LOF, One-Class SVM
 python cost_and_calibration.py    # Platt / isotonic calibration, cost-based thresholds
+python explain_shap.py            # SHAP: global importance, beeswarm, single transactions
 ```
 
 Each script writes a CSV to `reports/results/` and, where relevant, plots to
