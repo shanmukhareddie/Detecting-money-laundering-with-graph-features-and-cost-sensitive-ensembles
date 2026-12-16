@@ -30,3 +30,17 @@ Drop `--nrows` to use the whole file. `explore_data.py` saves plots to
 
 The data is split by time (60% train / 20% validation / 20% test), and the graph
 features are built from the training period only.
+
+Models (run after `build_features.py`, in this order):
+
+```bash
+python train_baselines.py         # logistic regression, decision tree
+python train_boosting.py          # XGBoost, LightGBM, CatBoost
+python imbalance_experiments.py   # class weights, undersampling, SMOTE variants
+python tune_and_ensemble.py       # grid search vs Optuna, soft voting, stacking
+python anomaly_detection.py       # Isolation Forest, LOF, One-Class SVM
+python cost_and_calibration.py    # Platt / isotonic calibration, cost-based thresholds
+```
+
+Each script writes a CSV to `reports/results/` and, where relevant, plots to
+`reports/figures/`. Alert thresholds are always chosen on validation and applied to test.

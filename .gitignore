@@ -6,3 +6,5 @@ models/*
 !**/.gitkeep
 .DS_Store
 catboost_info/
+dce_results/
+logs/

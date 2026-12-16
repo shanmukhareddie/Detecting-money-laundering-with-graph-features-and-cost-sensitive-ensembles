@@ -6,6 +6,7 @@ reports/results/boosting.csv and a precision-recall plot to reports/figures/.
 Usage:
     python train_boosting.py
     python train_boosting.py --models lightgbm xgboost
+    python train_boosting.py --gpu
 """
 
 import argparse
@@ -27,6 +28,7 @@ from src.modeling import (FEATURE_SETS, MODELS_DIR, categorical_columns, load_da
 
 FIG_DIR = PROJECT_ROOT / "reports" / "figures"
 SEED = 42
+USE_GPU = False  # set by --gpu (XGBoost and CatBoost only)
 
 
 def fit_xgboost(d):
@@ -34,6 +36,7 @@ def fit_xgboost(d):
         n_estimators=2000, learning_rate=0.05, max_depth=7, subsample=0.8,
         colsample_bytree=0.8, tree_method="hist", enable_categorical=True,
         eval_metric="aucpr", early_stopping_rounds=100, n_jobs=-1, random_state=SEED,
+        device="cuda" if USE_GPU else "cpu",
     )
     model.fit(d["X_train"], d["y_train"], eval_set=[(d["X_val"], d["y_val"])], verbose=False)
     predict = lambda X: model.predict_proba(X)[:, 1]
@@ -60,6 +63,7 @@ def fit_catboost(d):
     model = CatBoostClassifier(
         iterations=2000, learning_rate=0.08, depth=6, eval_metric="PRAUC",
         early_stopping_rounds=100, random_seed=SEED, thread_count=-1, verbose=False,
+        task_type="GPU" if USE_GPU else "CPU",
     )
     model.fit(to_str(d["X_train"]), d["y_train"], cat_features=cats,
               eval_set=(to_str(d["X_val"]), d["y_val"]))
@@ -70,7 +74,9 @@ def fit_catboost(d):
 FITTERS = {"xgboost": fit_xgboost, "lightgbm": fit_lightgbm, "catboost": fit_catboost}
 
 
-def main(model_names):
+def main(model_names, gpu=False):
+    global USE_GPU
+    USE_GPU = gpu
     rows, curves = [], {}
     MODELS_DIR.mkdir(exist_ok=True)
 
@@ -115,4 +121,6 @@ def plot_pr_curves(curves, model_names):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=list(FITTERS), choices=list(FITTERS))
-    main(parser.parse_args().models)
+    parser.add_argument("--gpu", action="store_true", help="train XGBoost and CatBoost on GPU")
+    args = parser.parse_args()
+    main(args.models, args.gpu)

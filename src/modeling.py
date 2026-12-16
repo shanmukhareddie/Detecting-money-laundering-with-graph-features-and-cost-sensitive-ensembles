@@ -69,6 +69,13 @@ def make_preprocessor() -> ColumnTransformer:
     )
 
 
+def predict_scores(model, X: pd.DataFrame) -> np.ndarray:
+    """Probability of laundering from any of the saved models."""
+    if type(model).__name__ == "CatBoostClassifier":
+        X = X.astype({c: str for c in categorical_columns(X)})
+    return model.predict_proba(X)[:, 1]
+
+
 def best_f1_threshold(y_true, scores) -> float:
     """Threshold that gives the highest F1. Pick it on validation, apply it to test."""
     precision, recall, thresholds = precision_recall_curve(y_true, scores)

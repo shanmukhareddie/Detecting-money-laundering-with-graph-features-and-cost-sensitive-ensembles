@@ -29,6 +29,8 @@ def strategies(n_neg, n_pos):
     return {
         "none": (None, {}),
         "class_weight": (None, {"scale_pos_weight": n_neg / n_pos}),
+        # the full ratio (~1300) is very aggressive; sqrt is a common softer choice
+        "class_weight_sqrt": (None, {"scale_pos_weight": (n_neg / n_pos) ** 0.5}),
         "random_undersample": (RandomUnderSampler(sampling_strategy=0.1, random_state=SEED), {}),
         "smote": (SMOTE(sampling_strategy=0.1, random_state=SEED), {}),
         "borderline_smote": (BorderlineSMOTE(sampling_strategy=0.1, random_state=SEED), {}),
