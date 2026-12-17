@@ -11,7 +11,6 @@ Writes reports/summary.md
 """
 
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -26,7 +25,7 @@ FEATURE_ORDER = ["transaction", "transaction+time", "transaction+time+graph"]
 def md_table(df: pd.DataFrame, floatfmt="{:.3f}") -> str:
     """Small Markdown table writer (avoids needing the tabulate package)."""
     df = df.reset_index() if df.index.name or isinstance(df.index, pd.MultiIndex) else df
-    fmt = lambda v: floatfmt.format(v) if isinstance(v, float) else ("" if pd.isna(v) else str(v))
+    fmt = lambda v: "" if pd.isna(v) else (floatfmt.format(v) if isinstance(v, float) else str(v))
     lines = ["| " + " | ".join(map(str, df.columns)) + " |",
              "|" + "|".join("---" for _ in df.columns) + "|"]
     lines += ["| " + " | ".join(fmt(v) for v in row) + " |" for row in df.itertuples(index=False)]
@@ -118,7 +117,16 @@ def main(args):
         out += ["Largest feature drift after the training period (PSI; > 0.25 = large):", "",
                 md_table(psi.rename("max_psi").to_frame()), ""]
 
-    # 10. effect of the post-simulation tail
+    # 10. robustness checks
+    df = read("split_experiments.csv")
+    if df is not None:
+        t = test_rows(df).groupby(["experiment", "variant"]).agg(
+            runs=("pr_auc", "size"), pr_auc=("pr_auc", "mean"), pr_auc_std=("pr_auc", "std"),
+            f1=("f1", "mean"))
+        out += ["## 10. Shuffled vs time split, seed spread, feature-group ablation "
+                "(tuned LightGBM)", "", md_table(t), ""]
+
+    # 11. effect of the post-simulation tail
     if args.compare:
         old = read("boosting.csv", args.compare)
         new = read("boosting.csv")
@@ -126,7 +134,7 @@ def main(args):
             key = ["model", "features"]
             m = test_rows(old)[key + ["pr_auc"]].merge(test_rows(new)[key + ["pr_auc"]], on=key,
                                                        suffixes=("_with_tail", "_without_tail"))
-            out += ["## 10. Effect of the days after 10 September (boosting, test PR-AUC)", "",
+            out += ["## 11. Effect of the days after 10 September (boosting, test PR-AUC)", "",
                     md_table(m), ""]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

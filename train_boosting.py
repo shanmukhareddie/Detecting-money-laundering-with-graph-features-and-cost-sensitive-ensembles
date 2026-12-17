@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import time
+import warnings
 
 import joblib
 import lightgbm as lgb
@@ -25,6 +26,8 @@ from xgboost import XGBClassifier
 from src.data import PROJECT_ROOT
 from src.modeling import (FEATURE_SETS, MODELS_DIR, categorical_columns, load_dataset,
                           save_results, score_report)
+
+warnings.filterwarnings("ignore", message=".*eval_set.*deprecated.*")
 
 FIG_DIR = PROJECT_ROOT / "reports" / "figures"
 SEED = 42

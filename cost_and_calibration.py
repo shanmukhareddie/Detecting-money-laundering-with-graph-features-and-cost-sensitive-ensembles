@@ -123,7 +123,6 @@ def main(args):
     plt.close()
 
     # ----- cost-based thresholds -----
-    p_val = {k: f(s_val) for k, f in cal.items()}
     rows = []
     for r in args.ratios:
         bayes = 1 / (1 + r)

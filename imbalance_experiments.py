@@ -12,6 +12,7 @@ Usage:
 
 import argparse
 import time
+import warnings
 
 import lightgbm as lgb
 import numpy as np
@@ -20,6 +21,8 @@ from imblearn.pipeline import make_pipeline as make_imb_pipeline
 from imblearn.under_sampling import RandomUnderSampler
 
 from src.modeling import FEATURE_SETS, load_dataset, make_preprocessor, save_results, score_report
+
+warnings.filterwarnings("ignore", message=".*eval_set.*deprecated.*")
 
 SEED = 42
 
