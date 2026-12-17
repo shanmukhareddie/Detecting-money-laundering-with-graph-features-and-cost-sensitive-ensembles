@@ -41,6 +41,8 @@ python tune_and_ensemble.py       # grid search vs Optuna, soft voting, stacking
 python anomaly_detection.py       # Isolation Forest, LOF, One-Class SVM
 python cost_and_calibration.py    # Platt / isotonic calibration, cost-based thresholds
 python explain_shap.py            # SHAP: global importance, beeswarm, single transactions
+python drift_analysis.py          # static vs retrained models over time, feature drift (PSI)
+python summarize_results.py       # all results as tables in reports/summary.md
 ```
 
 Each script writes a CSV to `reports/results/` and, where relevant, plots to
