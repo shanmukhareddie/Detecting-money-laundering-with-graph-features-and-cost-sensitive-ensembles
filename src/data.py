@@ -27,19 +27,29 @@ RENAME = {
 
 TARGET = "is_laundering"
 
+# Normal activity in HI-Small stops after 10 September. The days after that only hold
+# the tail ends of laundering schemes (~60% of those rows are laundering), which makes
+# them trivially easy and inflates test scores, so they are dropped by default.
+SIMULATION_END = pd.Timestamp("2022-09-11")
 
-def load_transactions(path: str | Path, nrows: int | None = None) -> pd.DataFrame:
+
+def load_transactions(path: str | Path, nrows: int | None = None,
+                      end: pd.Timestamp | None = None) -> pd.DataFrame:
     """Read the raw CSV and return a clean DataFrame sorted by time.
 
     Adds:
       - ``src`` and ``dst``: unique account IDs (account numbers only repeat across
         banks, so the bank is part of the ID)
       - ``tx_id``: a row number that keeps its meaning after sorting and splitting
+
+    If ``end`` is given, transactions at or after it are dropped.
     """
     df = pd.read_csv(path, nrows=nrows)
     df = df.rename(columns=RENAME)
 
     df["timestamp"] = pd.to_datetime(df["timestamp"], format="%Y/%m/%d %H:%M")
+    if end is not None:
+        df = df[df["timestamp"] < end]
     df["src"] = df["from_bank"].astype(str) + "_" + df["from_account"].astype(str)
     df["dst"] = df["to_bank"].astype(str) + "_" + df["to_account"].astype(str)
 

@@ -10,10 +10,12 @@ import argparse
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
-from src.data import PROJECT_ROOT, RAW_DIR, TARGET, load_transactions
+from src.data import PROJECT_ROOT, RAW_DIR, SIMULATION_END, TARGET, load_transactions
 
 FIG_DIR = PROJECT_ROOT / "reports" / "figures"
 
@@ -29,6 +31,9 @@ def main(nrows):
 
     rate = tx[TARGET].mean()
     print(f"Laundering: {tx[TARGET].sum():,} transactions ({rate:.3%})")
+    tail = tx[tx["timestamp"] >= SIMULATION_END]
+    print(f"After {SIMULATION_END:%Y-%m-%d}: {len(tail):,} transactions, "
+          f"{tail[TARGET].mean():.1%} laundering (dropped in build_features.py)")
     print(f"Always predicting 'not laundering' would give {1 - rate:.2%} accuracy\n")
 
     # laundering rate per payment format
@@ -64,7 +69,12 @@ def main(nrows):
     ax2 = ax1.twinx()
     ax2.plot(daily.index, daily["sum"], color="crimson", marker="o")
     ax2.set_ylabel("Laundering per day", color="crimson")
+    ax1.axvline(SIMULATION_END - pd.Timedelta("12h"), color="k", ls="--", lw=1)
+    ax1.text(SIMULATION_END, ax1.get_ylim()[1] * 0.9, " normal activity ends,\n rest is dropped",
+             fontsize=8, va="top")
     ax1.set_title("Transactions over time")
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+    fig.autofmt_xdate()
     plt.tight_layout()
     plt.savefig(FIG_DIR / "transactions_over_time.png", dpi=150)
     plt.close()

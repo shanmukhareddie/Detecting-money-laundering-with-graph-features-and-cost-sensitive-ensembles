@@ -35,7 +35,8 @@ anomaly=$(submit "$CPU_PART" "$CPU_TIME" anomaly "$imbalance" anomaly_detection.
 boosting=$(submit "$GPU_PART" "$GPU_TIME" boosting "$features" train_boosting.py --gpu)
 tuning=$(submit "$GPU_PART" "$GPU_TIME" tuning "$boosting" tune_and_ensemble.py --gpu)
 cost=$(submit "$GPU_PART" 01:00:00 cost "$tuning" cost_and_calibration.py)
+shap=$(submit "$GPU_PART" 01:00:00 shap "$cost" explain_shap.py --model lightgbm_tuned)
 
 echo "features $features | baselines $baselines -> imbalance $imbalance -> anomaly $anomaly"
-echo "boosting $boosting -> tuning $tuning -> cost $cost"
+echo "boosting $boosting -> tuning $tuning -> cost $cost -> shap $shap"
 echo "watch with: squeue -u \$USER    logs in ~/aml_project/logs/"

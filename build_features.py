@@ -10,6 +10,7 @@ Usage:
     python build_features.py --nrows 500000
     python build_features.py                      # full file
     python build_features.py --no-communities     # skip Louvain (faster)
+    python build_features.py --keep-tail          # keep days after 10 September
 """
 
 import argparse
@@ -17,16 +18,18 @@ import time
 
 import pandas as pd
 
-from src.data import (PROCESSED_DIR, RAW_DIR, TARGET, basic_transaction_features,
-                      load_transactions, time_split)
+from src.data import (PROCESSED_DIR, RAW_DIR, SIMULATION_END, TARGET,
+                      basic_transaction_features, load_transactions, time_split)
 from src.graph_features import account_features, add_graph_features, build_graph
 from src.time_features import add_time_features
 
 
 def main(args):
     t0 = time.time()
-    tx = load_transactions(RAW_DIR / "HI-Small_Trans.csv", nrows=args.nrows)
-    print(f"Loaded {len(tx):,} transactions")
+    end = None if args.keep_tail else SIMULATION_END
+    tx = load_transactions(RAW_DIR / "HI-Small_Trans.csv", nrows=args.nrows, end=end)
+    print(f"Loaded {len(tx):,} transactions"
+          + ("" if end is None else f" (before {end:%Y-%m-%d})"))
 
     train, val, test = time_split(tx, train_frac=0.6, val_frac=0.2)
     for name, part in [("train", train), ("val", val), ("test", test)]:
@@ -71,4 +74,6 @@ if __name__ == "__main__":
     parser.add_argument("--nrows", type=int, default=None)
     parser.add_argument("--betweenness-samples", type=int, default=200)
     parser.add_argument("--no-communities", action="store_true")
+    parser.add_argument("--keep-tail", action="store_true",
+                        help="keep the days after normal activity ends")
     main(parser.parse_args())
